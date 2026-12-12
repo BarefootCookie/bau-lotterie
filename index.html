@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c21">
+  <meta name="description" content="Die Valheim Bau-Lotterie: zufällige Bauaufträge und verrückte Einschränkungen, passend zu deiner Biom-Progression.">
+  <title>Valheim Bau-Lotterie · BarefootCookie</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c1519;
+      --bg-2: #101e22;
+      --surface: #17272b;
+      --surface-2: #1d3133;
+      --surface-3: #24383a;
+      --border: rgba(215, 187, 142, .18);
+      --text: #f5f0e5;
+      --soft: #d3dddb;
+      --muted: #9aa9a7;
+      --gold: #efc88b;
+      --gold-2: #ba8555;
+      --cyan: #b6dadd;
+      --shadow: 0 4px 12px rgba(0,0,0,.14);
+      --radius: 0;
+      font-family: "Segoe UI", Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); }
+    body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.2; z-index:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.18' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #fff3cc; outline-offset: 3px; }
+    .shell { max-width: 1370px; padding: 0 30px 60px; margin: auto; position:relative; z-index:1; }
+    .brand-text b { letter-spacing:.15em; font-size:12px; }
+    .brand-text small { font-size:10px; text-transform:uppercase; letter-spacing:.22em; color:var(--muted); }
+    .hero { display:grid; grid-template-columns: minmax(0,1.15fr) minmax(290px,.85fr); align-items:center; min-height:316px; gap:14px; padding:44px 0 27px; position:relative; isolation:isolate; }
+    .hero-copy { position:relative; z-index:2; }
+    .eyebrow { color:var(--gold); letter-spacing:.23em; font-weight:650; font-size:11px; text-transform:uppercase; display:flex; gap:14px; align-items:center; }
+    .eyebrow::before { content:""; width:24px; height:1px; background:var(--gold); }
+    h1 { margin:17px 0 12px; font-size:clamp(43px,5.1vw,73px); letter-spacing:-.048em; line-height:.97; font-family:Georgia,"Times New Roman",serif; font-weight:500; text-wrap:balance; }
+    h1 em { font-style:italic; color:#ddc5a6; }
+    .intro { font-size:15px; line-height:1.75; color:#c6d3d0; max-width:560px; margin:18px 0 0; }
+    .hero-art { position:relative; width:100%; align-self:stretch; min-height:235px; overflow:hidden; mask-image:linear-gradient(to right,transparent 0%, black 15%, black 90%, transparent 100%); }
+    .hero-art svg { width:100%; height:100%; position:absolute; inset:0; }
+    .hero-art .star { animation: twinkle 5s ease-in-out infinite alternate; }
+    .hero-art .star:nth-of-type(even) { animation-delay: 1.4s; }
+    @keyframes twinkle { from {opacity:.25} to{opacity:.9} }
+    .main-grid { display:grid; grid-template-columns:345px minmax(0,1fr); align-items:start; gap:22px; }
+    .panel { border:1px solid var(--border); background:var(--surface); border-radius:0; box-shadow:var(--shadow); }
+    .settings { padding:24px; }
+    .settings h2 { font-family:Georgia,serif; font-weight:500; font-size:27px; margin:10px 0 6px; }
+    .desc { font-size:12px; line-height:1.65; color:var(--muted); margin:0; }
+    .section-line { border:0; border-top:1px solid var(--border); margin:24px 0; }
+    .control-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:13px; font-size:12px; font-weight:700; color:#e4e6dc; }
+    .control-label small { font-weight:400; color:var(--muted); }
+    .biome-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .biome-btn { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; text-align:left; gap:7px; color:var(--soft); border:1px solid #49616055; background:#0b1c20b0; border-radius:0; padding:12px 12px 11px; min-height:74px; transition:background .18s, transform .18s, border-color .18s, box-shadow .18s; position:relative; }
+    .biome-btn:hover { border-color:#c49c6888; background:#233839; transform:translateY(-1px); }
+    .biome-btn[aria-pressed="true"] { background:#3a3930; border-color:var(--gold); box-shadow:none; color:#fff1d2; }
+    .biome-btn[aria-pressed="true"]::after {content:""; position:absolute; right:10px; top:10px; width:6px; height:6px; border-radius:0; background:var(--gold);box-shadow:none; }
+    .biome-emoji { font-size:22px; line-height:1; filter:saturate(.85); }
+    .biome-name { font-size:12px; font-weight:650; }
+
+    /* Aufklappbarer Lostopf: Projekte gezielt ein- und ausschließen. */
+    .project-filter{margin-top:19px;border:1px solid rgba(215,187,142,.28);background:rgba(11,28,32,.56);border-radius:0;overflow:hidden;}
+    .project-filter summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 12px;cursor:pointer;color:#ecd6b6;user-select:none;}
+    .project-filter summary::-webkit-details-marker{display:none;}
+    .project-filter summary:focus-visible{outline:2px solid #fff3cc;outline-offset:-3px;}
+    .project-filter[open]{border-color:#b6906366;}
+    .filter-summary-title{font-size:12px;font-weight:750;flex:1;}
+    .filter-summary-count{font-size:10px;font-weight:650;white-space:nowrap;color:#c9d6cb;border:1px solid #5e72646b;border-radius:0;padding:4px 8px;}
+    .filter-chevron{color:var(--gold);font-size:19px;line-height:1;transition:transform .18s;}
+    .project-filter[open] .filter-chevron{transform:rotate(180deg);}
+    .filter-content{padding:0 12px 15px;border-top:1px solid #a68b6130;}
+    .filter-intro{font-size:11px;color:#b8c8c0;line-height:1.6;margin:11px 1px 12px;}
+    .filter-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+    .filter-action{border:1px solid #72807a66;background:#273a3b;color:#e3e5dc;border-radius:0;padding:7px 10px;font-size:11px;font-weight:650;transition:background .15s,border-color .15s;}
+    .filter-action:hover:not(:disabled){background:#394e4a;border-color:#cfaa78;}
+    .filter-action.filter-new{background:#604b3559;border-color:#e3bd7a72;color:#f2d4a3;}
+    .filter-group{margin:12px 0 0;}
+    .filter-group-label{font-size:10px;font-weight:750;color:#cda778;letter-spacing:.08em;text-transform:uppercase;margin:0 0 7px;}
+    .project-choice-list{display:grid;gap:1px;max-height:350px;overflow-y:auto;scrollbar-color:#77664d #1c3032;scrollbar-width:thin;padding-right:2px;}
+    .project-choice{display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:0;padding:6px 6px;color:#dfe4da;font-size:11px;line-height:1.35;transition:background .15s;}
+    .project-choice:hover{background:#ffffff0b;}
+    .project-choice input{appearance:none;display:grid;place-items:center;flex:none;width:16px;height:16px;margin:0;border:1px solid #8e9b8a;border-radius:0;background:#1a2b2e;cursor:pointer;}
+    .project-choice input:checked{background:#d6ae77;border-color:#f6d29c;}
+    .project-choice input:checked::after{content:'✓';color:#18282a;font-size:13px;font-weight:900;line-height:1;}
+    .project-choice:has(input:not(:checked)){color:#8f9d9a;}
+    .project-choice:has(input:not(:checked)) .project-choice-name{text-decoration:line-through;text-decoration-color:#8f9d9a66;}
+    .project-choice-icon{font-size:15px;line-height:1;min-width:18px;text-align:center;}
+    .filter-storage-hint{font-size:10px;line-height:1.55;color:#8fa4a0;margin:13px 1px 0;}
+    .filter-warning{font-size:11px;line-height:1.5;color:#f1c994;margin:11px 0 0;}
+    @media(max-width:760px){.project-choice-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5px;max-height:360px;}.filter-group{grid-column:1/-1;}.filter-group-label{margin-bottom:4px;}}
+    @media(max-width:460px){.project-choice-list{grid-template-columns:1fr;max-height:300px;}}
+
+    /* Die Anzahl wird wie in einer eigenen Slotmaschinen-Runde enthüllt. */
+    .count-stage {
+      position:relative; isolation:isolate; display:flex; align-items:center; justify-content:space-between;
+      gap:22px; min-height:144px; padding:19px 24px; margin-top:17px;
+      border:1px solid #e8c58a60; border-radius:0;
+      background:#203236;
+      box-shadow:none;
+      overflow:hidden;
+    }
+    .count-copy{position:relative;z-index:1;min-width:0;flex:1;}
+    .count-overline{display:block;color:#e8c58d;font-size:10px;letter-spacing:.18em;text-transform:uppercase;font-weight:750;margin-bottom:8px;}
+    .count-title{font-family:Georgia,"Times New Roman",serif;color:#ffedc8;font-size:clamp(20px,2.4vw,27px);line-height:1.13;}
+    .count-subtitle{color:#b4c6c1;font-size:12px;line-height:1.45;margin-top:8px;}
+    .count-machine {flex:0 0 100px;height:110px;position:relative;display:grid;place-items:center;
+      border:1px solid #e0b679a6;border-radius:0;
+      background:#5b4835;
+      box-shadow:inset 0 0 0 3px #1a2323;
+    }
+    .count-window{display:grid;place-items:center;height:90px;width:80px;border:1px solid #e6c28a4f;border-radius:0;
+      background:linear-gradient(180deg,#0d1e23,#253839 49%,#101e23);box-shadow:inset 0 6px 12px #000b,inset 0 -4px 8px #0008;overflow:hidden;}
+    /* Gleich hohe Versalziffern statt Georgias unterschiedlich tief sitzender Mediävalziffern. */
+    .count-number {display:flex;align-items:center;justify-content:center;height:88px;width:76px;color:#f7d8a2;
+      font-family:"Times New Roman","Liberation Serif",serif;font-variant-numeric:lining-nums tabular-nums;font-size:71px;font-weight:500;line-height:1;}
+    .count-number.reel-viewport{--reel-height:88px;height:88px;width:76px;}
+    .count-number .reel-cell{justify-content:center;}
+    .count-stage.is-rolling{border-color:#f6cb86c9;box-shadow:none;}
+    .count-stage.is-rolling .count-machine{box-shadow:inset 0 0 0 3px #1a2323;}
+    .right-column { min-width:0; }
+    .result-shell {padding:24px; position:relative; overflow:hidden;}
+    .ticket-head { display:flex; align-items:center; justify-content:flex-start; gap:8px; margin-bottom:17px; }
+    .ticket-id { font-size:11px; letter-spacing:.17em; text-transform:uppercase; font-weight:700; color:var(--gold); }
+    .live-pill { display:none; }
+    .project-card { position:relative; padding:30px 160px 30px 30px; border-radius:0; min-height:245px; overflow:hidden; border:1px solid rgba(223,183,123,.25); background:#233b3b; display:flex; flex-direction:column; justify-content:center; }
+    .project-card .project-symbol { position:absolute; right:34px; top:50%; transform:translateY(-50%); width:110px; display:flex; align-items:center; justify-content:center; font-size:105px; line-height:1; opacity:.24; filter:saturate(.4) grayscale(.3); }
+    .project-card > *:not(.project-symbol) { position:relative; z-index:1; max-width:100%; }
+    .project-overline { font-size:11px; font-weight:700; color:#eed7ad; text-transform:uppercase; letter-spacing:.16em; }
+    .project-name { font-family:Georgia,"Times New Roman",serif; font-size:clamp(37px,5vw,61px); font-weight:400; letter-spacing:-.037em; line-height:1.05; margin:13px 0 0; max-width:80%;  overflow-wrap:anywhere; }
+    .rules-title {margin:24px 0 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; font-weight:700; color:var(--gold); }
+    .rules-title small {font-size:10px; color:var(--muted); font-weight:500; letter-spacing:.07em; }
+    .rule-list { display:grid; gap:10px; }
+    .rule-card {border:1px solid rgba(182,218,221,.19); border-radius:0; padding:15px 18px; background:#1d3033; display:flex; align-items:center; gap:16px; position:relative; overflow:hidden; }
+    .rule-no { font-family:Georgia,serif; font-size:30px; color:#85a7a5; flex:0 0 30px; font-style:italic; }
+    .rule-content { flex:1; min-width:0; }
+    .rule-name { font-family:Georgia,serif; font-size:22px; line-height:1.15; margin:0 0 5px; color:#f6e8d1; }
+    .rule-desc { font-size:12px; color:#b9ccc9; line-height:1.55; margin:0; }
+    .roll-actions { margin-top:23px; display:flex; align-items:stretch; gap:10px; flex-wrap:wrap; }
+    .primary { flex:1 1 255px; display:inline-flex; justify-content:center; align-items:center; gap:10px; padding:15px 20px; color:#152429; background:#e5bc80; border:1px solid #ffe6bc; box-shadow:none; border-radius:0; font-size:14px; font-weight:800; letter-spacing:.025em; transition:transform .16s, filter .16s; }
+    .primary:hover {filter:brightness(1.055); transform:translateY(-2px); }
+    .primary:active {transform:translateY(1px); }
+    .secondary { display:inline-flex; justify-content:center; align-items:center; gap:7px; padding:14px 17px; background:#233739; border:1px solid #59706b77; color:#dce7df; border-radius:0; font-weight:600; font-size:12px; transition:.18s; }
+    .secondary:hover {border-color:#d4ab78; background:#344b49; }
+    .share-actions { display:flex; gap:9px; margin-top:10px; flex-wrap:wrap; }
+    .ghost { border:0; background:transparent; color:#b9cbc6; padding:9px 8px; font-size:12px; display:inline-flex; gap:8px; align-items:center; }
+    .ghost:hover {color:var(--gold);}
+    .ghost svg,.secondary svg,.primary svg {width:17px;height:17px; flex-shrink:0;}
+
+
+    /* Zweistufige Auslosung */
+    [hidden] { display:none !important; }
+    button:disabled { cursor:not-allowed; opacity:.64; transform:none !important; filter:none !important; }
+    .biome-btn:disabled { opacity:.65; }
+    .empty-state {min-height:354px; border:1px dashed #d2b38850;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:35px 18px;background:#1b2e31;position:relative;overflow:hidden;}
+    .empty-icon{font-size:58px;line-height:1;margin-bottom:20px;}
+    .empty-state h2{font-family:Georgia,serif;font-size:34px;font-weight:400;margin:0 0 10px;color:#f6dfb4;}
+    .empty-state p{font-size:13px;line-height:1.75;color:#b6c8c3;max-width:330px;margin:0;}
+    .project-card.is-rolling {border-color:#f0c98e90;box-shadow:none;}
+    .rule-card.is-rolling {border-color:#c4b38399;box-shadow:none;}
+    .rule-card.is-rolling .rule-name {color:var(--gold);}
+    /* Einarmiger Bandit: eine echte, nach oben laufende Walze statt Wackeln. */
+    .reel-viewport {height:var(--reel-height);position:relative;overflow:hidden;isolation:isolate;}
+    .reel-viewport::after {content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+      background:linear-gradient(to bottom,rgba(24,44,43,.77) 0%,transparent 23%,transparent 77%,rgba(24,44,43,.77) 100%);}
+    /* Die lange Walze muss OBEN im Sichtfenster starten. Ohne absolute Positionierung
+       zentriert .count-number (display:flex) die hohe Walze und erzeugt eine lange Leerstelle. */
+    .reel-track {position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;width:100%;will-change:transform;transform:translate3d(0,0,0);}
+    .reel-cell {height:var(--reel-height);flex:0 0 var(--reel-height);display:flex;align-items:center;
+      overflow-wrap:anywhere;line-height:inherit;}
+    .project-name.reel-viewport {--reel-height:125px;max-width:83%;}
+    .rule-name.reel-viewport {--reel-height:67px;margin-bottom:0;}
+    @media (max-width:540px) {.project-name.reel-viewport {--reel-height:121px;}}
+    .rule-card{min-height:87px;}
+    .rule-list{min-height:0;}
+    .roll-actions .primary {flex:1 1 260px;}
+    .roll-actions .secondary{flex:0 1 auto;}
+    .live-pill.rolling {display:none;}
+    .share-actions{border-top:1px solid var(--border);padding-top:9px;}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+    @media (max-width:540px){.empty-state{min-height:260px;} .count-stage{gap:10px;padding:15px 13px;min-height:126px;} .count-title{font-size:20px;} .count-machine{flex-basis:84px;height:101px;} .count-window{width:71px;height:84px;} .count-number,.count-number.reel-viewport{--reel-height:82px;height:82px;width:69px;font-size:62px;} .count-subtitle{font-size:11px;} }
+
+    .toast {position:fixed;right:24px;bottom:24px;padding:13px 17px;min-width:220px;max-width:min(360px,calc(100vw - 48px)); background:#eac48b;color:#152526;font-size:12px;font-weight:750;border-radius:0;box-shadow:0 15px 45px #0008;z-index:20;transform:translateY(120px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;}
+    .toast.show {transform:translateY(0);opacity:1;}
+    .animate-in { animation:fade-slide .28s both; }
+    @keyframes fade-slide {from {opacity:.55;transform:translateY(7px)} to {opacity:1;transform:translateY(0)} }
+    @media (max-width: 1000px) { .main-grid {grid-template-columns:290px minmax(0,1fr)} .settings,.result-shell{padding:18px;} .hero{min-height:290px;} .project-name{max-width:88%;} }
+    @media (max-width: 760px) { .shell{padding:0 15px 38px;} .hero{grid-template-columns:1fr; min-height:240px;padding:36px 0 28px;} .hero-art{position:absolute;inset:0 0 0 32%;width:68%;min-height:0;opacity:.38;z-index:-1;} .hero-copy{z-index:2;} h1{font-size:clamp(42px,10vw,62px);} .intro{font-size:13px;max-width:480px;} .main-grid{grid-template-columns:1fr; gap:16px;} .biome-grid{grid-template-columns:repeat(4,1fr)} .biome-btn{padding:10px 5px;min-height:76px;text-align:center;align-items:center;} .biome-name{font-size:10px;} .settings h2{font-size:24px;} .settings,.result-shell{padding:19px;} }
+    @media (max-width: 540px) { .biome-grid{grid-template-columns:repeat(2,1fr)} .biome-btn{flex-direction:row;justify-content:flex-start;gap:8px;text-align:left;min-height:49px;padding:10px 11px;} .biome-emoji{font-size:20px;} .biome-name{font-size:12px;} .project-card{min-height:215px;padding:21px 95px 21px 21px;} .project-name{font-size:clamp(35px,10vw,49px); max-width:100%;} .project-card .project-symbol{width:64px;font-size:64px;right:14px;top:50%;transform:translateY(-50%);} .roll-actions .primary{flex-basis:100%;} .roll-actions .secondary{flex:1;} .ticket-id{font-size:10px;} .rule-name{font-size:20px;} .rule-no{font-size:25px;flex-basis:22px;} }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after {scroll-behavior:auto !important;animation:none !important;transition:none !important;} }
+    @media print {body{background:white;color:black;} body::before,.hero,.settings,.roll-actions,.share-actions,.toast,.ticket-head .live-pill {display:none!important;} .shell{max-width:none;padding:0;} .main-grid{display:block;} .right-column,.panel,.project-card,.rule-card{background:white;color:black;box-shadow:none;} .result-shell{border:2px solid black;} .empty-state{display:none!important;} .project-name,.rule-name,.rule-desc,.project-overline,.ticket-id,.rules-title {color:black;} .project-card{border:1px solid black;} .rule-card{border:1px solid black;} .count-stage,.count-machine{background:white;color:black;border:1px solid black;box-shadow:none;} .count-title,.count-number,.count-overline,.count-subtitle{color:black;text-shadow:none;} }
+    /* Breitbild: gleiche Auslosung, horizontal angeordnete Ergebnisfelder. */
+    @media screen and (min-width: 1150px) and (min-aspect-ratio: 4/3) {
+      .shell { max-width: 2380px; padding: 0 clamp(24px, 2.5vw, 60px) 28px; }
+      .hero { grid-template-columns: minmax(0,1fr) minmax(240px, 26%); gap: 28px;
+        min-height: 0; height: clamp(154px, 20vh, 285px); padding: 14px 0 18px; }
+      .hero-art { min-height: 0; width: auto; height: 100%; aspect-ratio: 630/340; justify-self: end; max-width: 100%; }
+      .hero-art svg { width: 100%; height: 100%; }
+      .hero-copy { min-width: 0; }
+      .hero h1 { font-size: clamp(40px, 3.35vw, 82px); margin: 11px 0; line-height: 1.03; }
+      .hero h1 br { display: none; }
+      .eyebrow { font-size: clamp(11px, .7vw, 16px); }
+      .intro { max-width: 980px; font-size: clamp(13px, .86vw, 20px); margin: 10px 0 0; line-height: 1.5; }
+      .main-grid { grid-template-columns: minmax(260px, 22%) minmax(0, 1fr); gap: clamp(16px, 1.35vw, 32px); }
+      .settings, .result-shell { padding: clamp(16px, 1.3vw, 30px); }
+      .control-label { font-size: clamp(12px, .85vw, 19px); }
+      .biome-btn { min-height: clamp(52px, 6.3vh, 92px); padding: 9px 12px; flex-direction: row; align-items: center; gap: 8px; }
+      .biome-emoji { font-size: clamp(20px, 1.4vw, 32px); }
+      .biome-name { font-size: clamp(12px, .82vw, 19px); }
+      .project-filter { margin-top: 15px; }
+      .filter-summary-title { font-size: clamp(12px, .8vw, 18px); }
+      .filter-summary-count { font-size: clamp(10px, .65vw, 14px); }
+      .filter-intro, .filter-action, .project-choice { font-size: clamp(11px, .72vw, 16px); }
+      .filter-group-label, .filter-storage-hint { font-size: clamp(10px, .65vw, 14px); }
+      .project-choice-list { max-height: clamp(65px, calc(48vh - 360px), 350px); }
+      #result-content { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(12px, 1vw, 24px); align-items: stretch; }
+      .ticket-head { grid-column: 1/-1; margin: 0; }
+      .ticket-id, .live-pill, .project-overline, .count-overline, .rules-title { font-size: clamp(11px, .7vw, 16px); }
+      .project-card, .count-stage { min-height: clamp(175px, 24vh, 345px); height: clamp(175px, 24vh, 345px); margin: 0; }
+      .project-card { grid-column: 1; padding: clamp(18px, 1.6vw, 38px) clamp(120px, 13vw, 190px) clamp(18px, 1.6vw, 38px) clamp(18px, 1.6vw, 38px); }
+      .project-name { font-size: clamp(35px, 3vw, 72px); max-width: 100%; }
+      .project-name.reel-viewport { max-width: 100%; --reel-height: clamp(88px, 12vh, 165px); }
+      .project-card .project-symbol { width: clamp(78px, 8vw, 150px); font-size: clamp(70px, 6vw, 150px); right: clamp(18px, 1.8vw, 30px); top: 50%; transform: translateY(-50%); }
+      .count-stage { grid-column: 2; padding: clamp(12px, 1.1vw, 26px); gap: 12px; align-items: center; }
+      .count-copy { display: grid; align-content: center; }
+      .count-title { font-size: clamp(18px, 1.65vw, 38px); }
+      .count-subtitle { font-size: clamp(12px, .8vw, 18px); min-height: 3em; }
+      #rule-stage { grid-column: 1/-1; }
+      .rules-title { margin: 4px 0 12px; }
+      .rules-title small { font-size: clamp(10px, .65vw, 15px); }
+      .rule-list { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px, .9vw, 20px); }
+      .rule-card { min-height: clamp(120px, 16vh, 230px); padding: clamp(12px, 1.05vw, 25px); }
+      .rule-name { font-size: clamp(19px, 1.5vw, 36px); overflow-wrap: anywhere; }
+      .rule-name.reel-viewport { --reel-height: clamp(67px, 9vh, 126px); }
+      .rule-desc { font-size: clamp(12px, .87vw, 20px); line-height: 1.5; }
+      .empty-state { min-height: clamp(245px, 44vh, 630px); }
+      .empty-state h2 { font-size: clamp(34px, 2.4vw, 56px); }
+      .empty-state p { font-size: clamp(13px, .87vw, 20px); max-width: 530px; }
+      .roll-actions { margin-top: clamp(15px, 1.2vw, 26px); }
+      .primary, .secondary { font-size: clamp(14px, .95vw, 22px); padding: clamp(12px, 1.1vw, 25px) 20px; }
+      .ghost { font-size: clamp(12px, .8vw, 18px); }
+    }
+    @media screen and (min-width: 1150px) and (min-aspect-ratio: 4/3) and (max-height: 800px) {
+      .shell { padding-bottom: 12px; }
+      .hero { height: 136px; padding: 8px 0 12px; }
+      .settings { padding: 12px; }
+      .control-label { margin-bottom: 8px; }
+      .biome-grid { gap: 5px; }
+      .biome-btn { min-height: 39px; padding: 5px 7px; }
+      .project-filter { margin-top: 10px; }
+      .project-filter summary { padding: 8px; }
+      .filter-content { padding: 0 8px 8px; }
+      .filter-intro { margin: 7px 0; line-height: 1.35; }
+      .filter-actions { margin-bottom: 7px; }
+      .filter-action { padding: 5px 8px; }
+      .filter-storage-hint { margin-top: 6px; }
+      .project-choice-list { max-height: 100px; }
+    }
+    @media screen and (min-width: 1700px) and (min-aspect-ratio: 4/3) {
+      .count-machine { flex-basis: 132px; height: 146px; }
+      .count-window { width: 106px; height: 120px; }
+      .count-number, .count-number.reel-viewport { --reel-height: 118px; width: 102px; height: 118px; font-size: 94px; }
+    }
+
+    /* Gleich hohe Hauptblöcke: nur die Einstellungen und die Fensterhöhe
+       bestimmen die gemeinsame Höhe, niemals der Stand der Auslosung. */
+    @media screen and (min-width: 761px) {
+      .main-grid { align-items: stretch; min-height: max(540px, calc(100dvh - 376px)); }
+      .settings { min-width: 0; }
+      .right-column { position: relative; min-height: 0; }
+      .result-shell { position: absolute; inset: 0; display: flex; flex-direction: column; }
+      .result-shell > .empty-state, .result-shell > #result-content {
+        flex: 1 1 0; min-height: 0; overflow-y: auto;
+      }
+      .result-shell > .roll-actions, .result-shell > .share-actions { flex: 0 0 auto; }
+      /* Platz für die Kopier- und Druckleiste von Anfang an reservieren. */
+      #share-actions[hidden] { display: flex !important; visibility: hidden; }
+    }
+    @media screen and (min-width: 1150px) and (min-aspect-ratio: 4/3) {
+      .main-grid { min-height: max(540px, calc(100dvh - clamp(154px, 20vh, 285px) - 28px)); }
+      #result-content { align-content: start; }
+    }
+    @media screen and (min-width: 1150px) and (min-aspect-ratio: 4/3) and (max-height: 800px) {
+      .main-grid { min-height: max(510px, calc(100dvh - 148px)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="eyebrow">Die große Valheim-Bau-Lotterie</div>
+        <h1 id="page-title">Das Schicksal hat<br> Pläne. <em>Baupläne.</em></h1>
+        <p class="intro">Wähle deine Progression, wirf die Würfel und finde heraus, was du bauen musst. Odin übernimmt die Bauleitung. Du trägst die Konsequenzen.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 630 340" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#345657" stop-opacity=".0"/><stop offset="1" stop-color="#4d625b" stop-opacity=".32"/></linearGradient>
+            <linearGradient id="hills" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#365655"/><stop offset="1" stop-color="#102326"/></linearGradient>
+            <linearGradient id="aurora" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7fcab5" stop-opacity="0"/><stop offset=".5" stop-color="#78b6a1" stop-opacity=".2"/><stop offset="1" stop-color="#e1c68e" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="630" height="340" fill="url(#sky)"/>
+          <path d="M45 0 C120 100 205 35 270 105 S440 120 630 10" fill="none" stroke="url(#aurora)" stroke-width="50"/>
+          <circle cx="450" cy="75" r="39" fill="#ecd3a6" opacity=".85"/>
+          <circle cx="450" cy="75" r="50" fill="none" stroke="#e9cfa1" opacity=".17" stroke-width="1"/>
+          <g fill="#d5d9bb" opacity=".9"><circle class="star" cx="93" cy="46" r="1.7"/><circle class="star" cx="190" cy="89" r="1.5"/><circle class="star" cx="343" cy="35" r="1.7"/><circle class="star" cx="542" cy="39" r="1.4"/><circle class="star" cx="581" cy="117" r="1.5"/></g>
+          <path d="M0 260L88 144 129 186 215 93 284 191 358 124 441 209 514 127 630 251V340H0Z" fill="#477071" opacity=".28"/>
+          <path d="M0 288L96 198 180 251 263 160 341 236 409 182 507 242 562 195 630 251V340H0Z" fill="url(#hills)"/>
+          <path d="M202 178L263 160 298 196 271 186 253 182 236 194Z" fill="#d3d6c6" opacity=".22"/>
+          <path d="M0 312L63 278 166 293 249 259 337 290 429 252 532 287 630 264V340H0Z" fill="#142a2d"/>
+          <g fill="#0e2326"><path d="M410 256l20-42 21 42h-9v30h-24v-30z"/><path d="M388 256l20-58 21 58h-11v30h-22v-30z"/><path d="M514 270l23-63 23 63h-14v33h-20v-33z"/><path d="M104 290l17-45 18 45h-9v27h-17v-27z"/><path d="M136 283l22-65 22 65h-13v40h-21v-40z"/></g>
+          <g transform="translate(270 176)" fill="#0e1e21" stroke="#d6b17e" stroke-opacity=".56" stroke-width="1.4">
+            <path d="M18 45L61 1 105 45H18Z"/><rect x="29" y="46" width="64" height="79"/><path d="M18 45L61 1 105 45" fill="none" stroke-width="3.5"/>
+            <path d="M1 71l18-20 18 20v56H1z"/><path d="M86 71l18-20 18 20v56H86z"/>
+            <path d="M6 82v45M11 82v45M16 82v45M21 82v45" stroke-opacity=".12"/>
+            <rect x="51" y="79" width="20" height="46" fill="#b78450" fill-opacity=".32"/>
+            <rect x="9" y="85" width="9" height="15" fill="#efc58a" fill-opacity=".8"/>
+            <rect x="105" y="85" width="9" height="15" fill="#efc58a" fill-opacity=".8"/>
+            <path d="M48 67h26l-13-18z" fill="#dbb987" fill-opacity=".23"/>
+            <path d="M26 124h70" fill="none" stroke-width="3"/>
+          </g>
+          <path d="M0 321Q113 296 205 319T420 315T630 308V340H0Z" fill="#0c1a1e"/>
+          <path d="M0 330Q180 307 330 330T630 322" stroke="#9db7a1" stroke-opacity=".08" fill="none" stroke-width="2"/>
+        </svg>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <aside class="settings panel" aria-label="Auslosung einstellen">
+        <div class="control-label"><span>Aktueller Fortschritt</span><small>Bis einschließlich …</small></div>
+        <div class="biome-grid" id="biome-grid" role="group" aria-label="Fortschritt wählen"></div>
+        <details class="project-filter" id="project-filter">
+          <summary>
+            <span class="filter-summary-title">Bauprojekte auswählen</span>
+            <span class="filter-summary-count" id="project-filter-count"></span>
+            <span class="filter-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="filter-content">
+            <p class="filter-intro">Wähle, welche Gebäude in den Lostopf dürfen. Abgewählte bleiben auch beim Wechsel des Bioms ausgeschlossen.</p>
+            <div class="filter-actions">
+              <button type="button" class="filter-action" id="projects-all">Alle</button>
+              <button type="button" class="filter-action" id="projects-none">Keine</button>
+              <button type="button" class="filter-action filter-new" id="projects-new">Nur neue</button>
+            </div>
+            <div class="project-choice-list" id="project-choice-list"></div>
+            <p class="filter-storage-hint">Die Auswahl wird in diesem Browser gemerkt. Ziehungen werden nicht gespeichert.</p>
+          </div>
+        </details>
+        <p class="filter-warning" id="filter-warning" role="status" hidden>Wähle mindestens ein Bauprojekt aus.</p>
+      </aside>
+
+      <div class="right-column">
+        <section class="result-shell panel" aria-label="Bau-Lotterie Auslosung">
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon" aria-hidden="true">🎲</div>
+            <h2>Das Los wartet.</h2>
+            <p>Wähle links deinen Fortschritt und starte die Auslosung. Zuerst entscheidet sich das Bauprojekt – danach die Herausforderung.</p>
+          </div>
+          <div id="result-content" hidden>
+            <div class="ticket-head"><span class="ticket-id" id="ticket-id">DEIN BAUAUFTRAG</span><span class="live-pill" id="live-pill">✧ Das Los entscheidet</span></div>
+            <div class="project-card" id="project-card" aria-live="off">
+              <span class="project-symbol" id="project-symbol" aria-hidden="true">🏠</span>
+              <div><div class="project-overline">Dein Bauprojekt</div><h2 class="project-name" id="project-name"></h2></div>
+            </div>
+            <div id="count-stage" class="count-stage" hidden aria-label="Auslosung der Anzahl an Herausforderungen">
+              <div class="count-copy">
+                <span class="count-overline">Das Los entscheidet</span>
+                <div class="count-title">Wie viele Herausforderungen?</div>
+
+              </div>
+              <div class="count-machine" aria-hidden="true"><div class="count-window"><div class="count-number" id="count-number">?</div></div></div>
+            </div>
+            <div id="rule-stage" hidden>
+              <div class="rules-title"><span id="rules-heading">Die Herausforderung</span></div>
+              <div class="rule-list" id="rule-list" aria-live="off"></div>
+            </div>
+          </div>
+          <div class="roll-actions">
+            <button type="button" id="roll-project" class="primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg><span id="roll-project-label">Bauprojekt auslosen</span></button>
+            <button type="button" id="roll-rules" class="primary" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-width="3"/></svg><span id="roll-rules-label">Herausforderung auslosen</span></button>
+          </div>
+          <div class="share-actions" id="share-actions" hidden>
+            <button id="copy-btn" type="button" class="ghost" title="Auftrag in die Zwischenablage kopieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>Auftrag kopieren</button>
+            <button type="button" class="ghost" id="print-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>Drucken</button>
+          </div>
+          <p class="sr-only" id="draw-announcement" aria-live="polite" aria-atomic="true"></p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div role="status" aria-live="polite" class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const BIOMES = [
+      {name:'Grasland', icon:'🌿'},
+      {name:'Dunkelwald', icon:'🌲'},
+      {name:'Sumpf', icon:'🐸'},
+      {name:'Gebirge', icon:'🏔️'},
+      {name:'Ebene', icon:'🌾'},
+      {name:'Nebellande', icon:'🍄'},
+      {name:'Aschelande', icon:'🔥'},
+      {name:'Hoher Norden', icon:'❄️'}
+    ];
+    // min: erstes Biom, ab dem ein Projekt in der Lotterie auftauchen darf
+    // exclude: Biome, in denen dieses Projekt nicht gezogen werden darf
+    const PROJECTS = [
+      {name:'Tiny House', min:0, icon:'🏠'},
+      {name:'Baumhaus', min:0, icon:'🌳', exclude:[3,6,7]},
+      {name:'Fischerhütte', min:0, icon:'🎣', exclude:[7]},
+      {name:'Langhaus', min:0, icon:'🛖'},
+      {name:'Brückenhaus', min:0, icon:'🌉', exclude:[2,3]},
+      {name:'Boss-Schrein', min:0, icon:'🗿', exclude:[6,7]},
+      {name:'Aussichtsturm', min:0, icon:'🗼'},
+      {name:'Mini-Dorf', min:0, icon:'🏘️'},
+      {name:'Inselhaus', min:0, icon:'🏝️', exclude:[3,7]},
+      {name:'Rundhaus', min:0, icon:'⭕'},
+      {name:'Strandhaus', min:0, icon:'🏖️', exclude:[3,7]},
+      {name:'Multiplayer-Base', min:0, icon:'🏡'},
+      {name:'Gasthaus', min:1, icon:'🍺'},
+      {name:'Jagdhütte', min:1, icon:'🏹'},
+      {name:'Ruinenrettung', min:1, icon:'🏚️', exclude:[4]},
+      {name:'Portalhub', min:1, icon:'🌀'},
+      {name:'Burg', min:2, icon:'🏰'},
+      {name:'Friedhof', min:2, icon:'🪦'},
+      {name:'Hexenturm', min:2, icon:'🧙'},
+      {name:'Gefängnis', min:2, icon:'⛓️'},
+      {name:'Modernes Hotel', min:3, icon:'🏨'},
+      {name:'Badehaus', min:4, icon:'🛀'},
+      {name:'Bäckerei', min:4, icon:'🥖'},
+      {name:'Mühle', min:4, icon:'⚙️'},
+      {name:'Pyramide', min:5, icon:'🔺'},
+      {name:'Kirche', min:6, icon:'⛪'},
+      {name:'Schneekugel', min:6, icon:'🔮'},
+      {name:'Gammeltroll-Haus', min:7, icon:'👹'},
+      {name:'Eishotel', min:7, icon:'🧊'},
+      {name:'Stabkirche', min:7, icon:'❄️'},
+      {name:'Weihnachtsmarkt', min:7, icon:'🎄'}
+    ];
+    const RULES = [
+      {name:'Keine Symmetrie', desc:'Das Bauwerk darf keine Spiegelachse besitzen.'},
+      {name:'Alles symmetrisch', desc:'Das Gebäude muss spiegelsymmetrisch sein.'},
+      {name:'Schiefe Welt', desc:'Die gesamte Konstruktion muss bewusst schief oder aus dem Lot wirkend gestaltet werden.'},
+      {name:'Stufenförmig', desc:'Der Bau muss mindestens drei verschiedene Höhenstufen haben.'},
+      {name:'Hochstapler', desc:'Das Bauwerk muss höher als breit sein.'},
+      {name:'Flachbau', desc:'Das Bauwerk muss breiter als hoch sein.'},
+      {name:'Überhang', desc:'Mindestens ein wesentlicher Teil muss überhängen.'},
+      {name:'Lückenhaft', desc:'Das Bauwerk muss eine große, bewusst offen gelassene Aussparung besitzen.'},
+      {name:'Gestützt', desc:'Das Gebäude muss auf Stelzen stehen.'},
+      {name:'Ein-Gang', desc:'Es darf nur einen einzigen Eingang geben.'},
+      {name:'Versteckt', desc:'Es muss mindestens einen versteckten Raum geben.'},
+      {name:'Einbeinig', desc:'Nur ein einziges tragendes Element darf den Boden berühren.'},
+      {name:'Natur pur', desc:'Kein Einebnen, Aufschütten oder Abgraben.'},
+      {name:'Bestandsschutz', desc:'Ein vorhandener Fels, Baum oder eine Ruine muss in den Entwurf integriert werden.'},
+      {name:'Abrissverbot', desc:'Einmal gesetzte Bauteile dürfen nicht mehr entfernt werden.'},
+      {name:'Abrissverbot light', desc:'Du darfst insgesamt nur fünfmal ein gesetztes Bauteil wieder abreißen.'},
+      {name:'Abgerundet', desc:'Der äußere Grundriss darf keine 90°-Ecken besitzen.'},
+      {name:'Kopflastig', desc:'Die oberen Stockwerke müssen eine größere Grundfläche haben als die unteren.'},
+      {name:'Bodenlastig', desc:'Jedes Stockwerk muss kleiner sein als das darunterliegende.'},
+      {name:'Überbrückt', desc:'Zwei Teile des Bauwerks müssen durch eine Brücke verbunden sein.'},
+      {name:'Hanglage', desc:'Das Gebäude muss an einem Hang mit deutlichem Höhenunterschied gebaut werden.'},
+      {name:'Zweckentfremdet', desc:'Mindestens drei verschiedene Bauteile müssen für etwas anderes als ihren vorgesehenen Zweck verwendet werden.'},
+      {name:'Treppenhaus', desc:'Die Treppenkonstruktion muss das zentrale architektonische Element des Gebäudes sein.'},
+      {name:'Verfallen', desc:'Das fertige Gebäude muss wie eine teilweise verfallene Ruine aussehen, dabei aber funktional bleiben.'}
+    ];
+    const INCOMPATIBLE = [
+      ['Keine Symmetrie','Alles symmetrisch'],
+      ['Hochstapler','Flachbau'],
+      ['Gestützt','Einbeinig'],
+      ['Abrissverbot','Abrissverbot light'],
+      ['Kopflastig','Flachbau'],
+      ['Bodenlastig','Flachbau'],
+      ['Kopflastig','Bodenlastig'],
+      ['Überbrückt','Flachbau'],
+      ['Treppenhaus','Flachbau']
+    ];
+    // Nur ausdrücklich bestätigte Kombinationen sperren. Andere ungewöhnliche
+    // Kombinationen sind Teil der Herausforderung.
+    const PROJECT_RULE_EXCLUSIONS = {
+      'Tiny House': ['Flachbau','Treppenhaus','Überbrückt'],
+      'Burg': ['Einbeinig'],
+      'Pyramide': ['Einbeinig','Kopflastig','Bodenlastig','Abgerundet','Treppenhaus'],
+      'Rundhaus': ['Keine Symmetrie','Abgerundet'],
+      'Mini-Dorf': ['Ein-Gang','Einbeinig','Kopflastig'],
+      'Weihnachtsmarkt': ['Ein-Gang','Einbeinig','Kopflastig','Bodenlastig','Treppenhaus'],
+      'Aussichtsturm': ['Flachbau','Treppenhaus'],
+      'Hexenturm': ['Flachbau'],
+      'Langhaus': ['Hochstapler','Kopflastig','Bodenlastig','Treppenhaus'],
+      'Friedhof': ['Kopflastig','Bodenlastig','Treppenhaus','Überbrückt'],
+      'Boss-Schrein': ['Treppenhaus'],
+      'Brückenhaus': ['Überbrückt'],
+      'Schneekugel': ['Abgerundet'],
+      'Inselhaus': ['Hanglage'],
+      'Strandhaus': ['Hanglage'],
+      'Ruinenrettung': ['Verfallen']
+    };
+    // Diese Kombination ist erst ab Sumpf (Index 2) zulässig.
+    const BIOME_RULE_PAIR_MIN = [
+      {pair:['Überbrückt','Einbeinig'], min:2}
+    ];
+    const $ = id => document.getElementById(id);
+    function rand(n) {
+      if (n <= 1) return 0;
+      // rejection sampling so every option is equally likely
+      if (window.crypto && window.crypto.getRandomValues) {
+        const x = new Uint32Array(1);
+        const ceiling = Math.floor(4294967296 / n) * n;
+        do { window.crypto.getRandomValues(x); } while(x[0] >= ceiling);
+        return x[0] % n;
+      }
+      return Math.floor(Math.random()*n);
+    }
+    const choose = list => list[rand(list.length)];
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+    // Nur die persönliche Gebäudeauswahl wird gemerkt – keine Ziehungen, kein Verlauf, keine Favoriten.
+    const FILTER_STORAGE_KEY = 'valheim-bau-lotterie-ausgeschlossene-gebaeude-v1';
+    function loadExcludedProjects(){
+      try {
+        const stored=JSON.parse(localStorage.getItem(FILTER_STORAGE_KEY)||'[]');
+        const names=new Set(PROJECTS.map(p=>p.name));
+        return new Set(Array.isArray(stored)?stored.map(n=>n==='Tiny Haus'?'Tiny House':n).filter(n=>names.has(n)):[]);
+      } catch(_) { return new Set(); }
+    }
+    const excludedProjects=loadExcludedProjects();
+    function saveExcludedProjects(){
+      try {localStorage.setItem(FILTER_STORAGE_KEY,JSON.stringify([...excludedProjects]));} catch(_) { /* Manche Dateibrowser erlauben keinen Speicher. */ }
+    }
+    let state = {biome:0, n:null, current:null, phase:'idle', busy:false};
+    let toastTimer;
+    function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
+    function announce(message){$('draw-announcement').textContent=message;}
+    function eligibleProjects(biome){return PROJECTS.filter(p=>p.min<=biome && !(p.exclude||[]).includes(biome));}
+    function availableProjects(biome){return eligibleProjects(biome).filter(p=>!excludedProjects.has(p.name));}
+    function updateExclusions(mode){
+      if(state.busy)return;
+      const eligible=eligibleProjects(state.biome);
+      for(const project of eligible){
+        const keep=mode==='all'||(mode==='new'&&project.min===state.biome);
+        if(keep)excludedProjects.delete(project.name);
+        else excludedProjects.add(project.name);
+      }
+      saveExcludedProjects();resetDrawing();renderProjectFilter();renderPhase();
+    }
+    function renderProjectFilter(){
+      const eligible=eligibleProjects(state.biome);
+      const active=availableProjects(state.biome).length;
+      $('project-filter-count').textContent=active+' / '+eligible.length+' aktiv';
+      $('filter-warning').hidden=active>0;
+      const list=$('project-choice-list');list.replaceChildren();
+      for(let stage=0;stage<BIOMES.length;stage++){
+        const group=eligible.filter(project=>project.min===stage);
+        if(!group.length)continue;
+        const heading=document.createElement('div');heading.className='filter-group filter-group-label';
+        heading.textContent=stage===0?'Von Anfang an':'Ab '+BIOMES[stage].name;
+        list.append(heading);
+        for(const project of group){
+          const label=document.createElement('label');label.className='project-choice';
+          const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=!excludedProjects.has(project.name);checkbox.disabled=state.busy;
+          checkbox.dataset.project=project.name;
+          checkbox.setAttribute('aria-label',project.name+' im Lostopf');
+          const symbol=document.createElement('span');symbol.className='project-choice-icon';symbol.textContent=project.icon;symbol.setAttribute('aria-hidden','true');
+          const text=document.createElement('span');text.className='project-choice-name';text.textContent=project.name;
+          checkbox.addEventListener('change',()=>{
+            if(state.busy)return;
+            if(checkbox.checked)excludedProjects.delete(project.name);else excludedProjects.add(project.name);
+            saveExcludedProjects();resetDrawing();renderProjectFilter();renderPhase();
+          });
+          label.append(checkbox,symbol,text);list.append(label);
+        }
+      }
+      $('projects-new').disabled=state.busy || !eligible.some(project=>project.min===state.biome);
+      $('projects-new').title=eligible.some(project=>project.min===state.biome)?'Nur die in diesem Biom neu freigeschalteten Bauprojekte auswählen':'In diesem Biom werden keine neuen Bauprojekte freigeschaltet';
+      $('projects-all').disabled=state.busy;
+      $('projects-none').disabled=state.busy;
+    }
+    function incompatible(a,b,biome=state.biome){
+      const matches=pair=>pair.includes(a)&&pair.includes(b);
+      return INCOMPATIBLE.some(matches) || BIOME_RULE_PAIR_MIN.some(entry=>biome<entry.min && matches(entry.pair));
+    }
+    // Projektabhängige Ausschlüsse gelten sowohl für das endgültige Los als auch
+    // für alle während der Animation angezeigten Möglichkeiten.
+    function ruleAllowedForProject(rule,project){
+      return !(PROJECT_RULE_EXCLUSIONS[project] || []).includes(rule.name);
+    }
+    function drawRules(n, excludeNames=[], project=null, biome=state.biome){
+      const selection=[];
+      for(let i=0;i<n;i++){
+        const valid=RULES.filter(r=>ruleAllowedForProject(r,project) && !selection.some(s=>s.name===r.name || incompatible(s.name,r.name,biome)));
+        const fresh=valid.filter(r=>!excludeNames.includes(r.name));
+        const pool=fresh.length?fresh:valid;
+        if(!pool.length)break;
+        selection.push(choose(pool));
+      }
+      return selection;
+    }
+    // Für jede Walze werden ALLE angezeigten Positionen im Voraus ausgewürfelt.
+    // Der letzte Eintrag ist das echte Los – es wird am Ende nichts ergänzt oder korrigiert.
+    // Vermeidet direkt identische Nachbarn, aber keine erzwungene 1-2-3-Reihenfolge.
+    const REEL_POSITIONS = 34;
+    const REEL_DURATION_MS = 6500; // Bauprojekt, Anzahl und jede Einschränkung identisch lang
+    function preDrawReel(pool, finalPool=pool, positions=REEL_POSITIONS){
+      if(!pool.length || !finalPool.length)throw Error('Leerer Lostopf');
+      const sequence=[];
+      for(let i=0;i<positions;i++){
+        const options = i===positions-1 ? finalPool : pool;
+        const previous = sequence.length ? sequence[sequence.length-1].name : null;
+        const distinct = options.filter(option=>option.name!==previous);
+        sequence.push(choose(distinct.length ? distinct : options));
+      }
+      return sequence;
+    }
+    async function animateSlot(pool, host, kind, finalPool=pool){
+      const choices=preDrawReel(pool,finalPool);
+      const final=choices[choices.length-1];
+      if(reduceMotion || choices.length<2 || !host.animate){
+        host.textContent=final.name;
+        return final;
+      }
+      host.classList.add('reel-viewport');
+      const reel=document.createElement('span');
+      reel.className='reel-track';
+      for(const option of choices){
+        const cell=document.createElement('span');
+        cell.className='reel-cell';
+        cell.textContent=option.name;
+        reel.append(cell);
+      }
+      host.replaceChildren(reel);
+      // Gleiche Anzahl sichtbarer Positionen und gleiche Laufzeit für JEDE Walze.
+      // Nur die Zeilenhöhe unterscheidet sich je nach Anzeigegröße.
+      const rowHeight=host.getBoundingClientRect().height;
+      const distance=(choices.length-1)*rowHeight;
+      const animation=reel.animate([
+        {transform:'translate3d(0,0,0)'},
+        {transform:`translate3d(0,-${distance}px,0)`}
+      ],{
+        duration:REEL_DURATION_MS,
+        easing:'cubic-bezier(.27,.53,.27,1)',
+        fill:'forwards'
+      });
+      try{await animation.finished;}catch(_){/* Bei Abbruch das vorbereitete Ergebnis zeigen. */}
+      host.classList.remove('reel-viewport');
+      host.textContent=final.name;
+      return final;
+    }
+    function renderBiome(){
+      const wrap=$('biome-grid');wrap.replaceChildren();
+      BIOMES.forEach((b,i)=>{
+        const btn=document.createElement('button');btn.type='button';btn.className='biome-btn';btn.disabled=state.busy;
+        btn.setAttribute('aria-pressed',String(state.biome===i));
+        btn.innerHTML=`<span class="biome-emoji" aria-hidden="true">${b.icon}</span><span class="biome-name">${b.name}</span>`;
+        btn.addEventListener('click',()=>{
+          if(state.busy||state.biome===i)return;
+          state.biome=i; resetDrawing();renderControls();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+    function renderControls(){
+      renderBiome();
+      renderProjectFilter();
+    }
+    function renderPhase(){
+      const phase=state.phase;
+      $('empty-state').hidden=phase!=='idle';
+      $('result-content').hidden=phase==='idle';
+      $('count-stage').hidden=phase!=='count-rolling'&&phase!=='rules-rolling'&&phase!=='done';
+      $('rule-stage').hidden=phase!=='rules-rolling'&&phase!=='done';
+      $('share-actions').hidden=phase!=='done';
+      const hasProject=phase==='project';
+      const isRollingProject=phase==='project-rolling';
+      const isRollingCount=phase==='count-rolling';
+      const isRollingRules=phase==='rules-rolling';
+      const isDone=phase==='done';
+      $('roll-project').hidden=hasProject||isRollingCount||isRollingRules;
+      $('roll-project').disabled=state.busy || availableProjects(state.biome).length===0;
+      $('roll-project-label').textContent=isRollingProject?'Bauprojekt wird ausgelost …':isDone?'Neues Bauprojekt auslosen':availableProjects(state.biome).length===0?'Kein Bauprojekt ausgewählt':'Bauprojekt auslosen';
+      $('roll-rules').hidden=phase==='idle'||isRollingProject;
+      $('roll-rules').disabled=state.busy;
+      $('roll-rules').className=isDone?'secondary':'primary';
+      $('roll-rules-label').textContent=isRollingCount?'Anzahl wird ausgelost …':isRollingRules?'Herausforderungen werden ausgelost …':isDone?'Nur Herausforderungen neu':'Herausforderung auslosen';
+      $('live-pill').textContent='';
+      $('live-pill').classList.toggle('rolling',false);
+      $('ticket-id').textContent=isDone?'DEIN BAUAUFTRAG':'BAUPROJEKT / AUSLOSUNG';
+
+      $('rules-heading').textContent=state.n===1?'Die Herausforderung':'Die Herausforderungen';
+      $('copy-btn').disabled=state.busy;
+      $('print-btn').disabled=state.busy;
+      // Einstellungen bleiben während der Animation unveränderlich.
+      document.querySelectorAll('.biome-btn').forEach(btn=>btn.disabled=state.busy);
+      document.querySelectorAll('.project-choice input,.filter-actions button').forEach(btn=>btn.disabled=state.busy||(btn.id==='projects-new'&&!eligibleProjects(state.biome).some(p=>p.min===state.biome)));
+    }
+    function resetDrawing(){
+      if(state.busy)return;
+      state.current=null;state.n=null;state.phase='idle';
+      $('rule-list').replaceChildren();
+      $('count-number').textContent='?';
+      $('count-stage').classList.remove('is-rolling');
+      $('project-card').classList.remove('is-rolling');
+      $('draw-announcement').textContent='';
+      renderPhase();
+    }
+    function previewProject(project){
+      $('project-name').textContent=project.name;
+      $('project-symbol').textContent=project.icon;
+    }
+    async function rollProject(){
+      if(state.busy)return;
+      const previous=state.current?.project;
+      const biome=state.biome;
+      const pool=availableProjects(biome);
+      if(!pool.length){toast('Bitte mindestens ein Bauprojekt aktivieren.');return;}
+      const possibilities=pool.filter(p=>p.name!==previous);
+      const finalPool=possibilities.length?possibilities:pool;
+      state.busy=true;state.n=null;state.phase='project-rolling';state.current={biome,project:null,rules:[]};
+      $('rule-list').replaceChildren();
+      $('count-number').textContent='?';
+      $('count-stage').classList.remove('is-rolling');
+      $('project-card').classList.add('is-rolling');
+      $('project-symbol').textContent='🎲';
+      renderPhase();
+      try {
+        const final=await animateSlot(pool,$('project-name'),'project',finalPool);
+        previewProject(final);
+        state.current.project=final.name;
+        state.phase='project';
+        announce('Bauprojekt: '+final.name+'. Jetzt die Herausforderung auslosen.');
+      } finally {
+        state.busy=false;
+        $('project-card').classList.remove('is-rolling');
+        renderPhase();
+      }
+    }
+    function createRuleCard(){
+      const div=document.createElement('div');div.className='rule-card is-rolling';
+      const content=document.createElement('div');content.className='rule-content';
+      const title=document.createElement('h3');title.className='rule-name';
+      const desc=document.createElement('p');desc.className='rule-desc';
+      content.append(title,desc);div.append(content);$('rule-list').append(div);
+      return {div,title,desc};
+    }
+    async function rollRules(){
+      if(state.busy||!state.current?.project)return;
+      const old=state.current.rules;
+      // Auch die Anzahl wird als letzte Position derselben vorab gewürfelten Walze bestimmt.
+      state.n=null;
+      state.busy=true;state.phase='count-rolling';state.current.rules=[];
+      $('rule-list').replaceChildren();
+      $('count-stage').classList.add('is-rolling');
+      $('count-number').textContent='?';
+      renderPhase();
+      try {
+        const drawnCount=Number((await animateSlot([{name:'1'},{name:'2'},{name:'3'}],$('count-number'),'count')).name);
+        state.n=drawnCount;
+        $('count-stage').classList.remove('is-rolling');
+        announce('Es wurden '+drawnCount+' '+(drawnCount===1?'Herausforderung':'Herausforderungen')+' ausgelost.');
+        state.phase='rules-rolling';
+        renderPhase();
+        if(!reduceMotion)await wait(550);
+        const settled=[];
+        for(let i=0;i<state.n;i++){
+          const pool=RULES.filter(r=>ruleAllowedForProject(r,state.current.project) && !settled.some(s=>s.name===r.name||incompatible(s.name,r.name,state.current.biome)));
+          // Beim erneuten Ziehen möglichst neue Ergebnisse, sofern die Regeln das erlauben.
+          const fresh=pool.filter(r=>!old.includes(r.name));
+          const finalPool=fresh.length?fresh:pool;
+          const {div,title,desc}=createRuleCard();
+          desc.hidden=true;
+          const target=await animateSlot(pool,title,'rule',finalPool);
+          desc.textContent=target.desc;
+          desc.hidden=false;
+          div.classList.remove('is-rolling');
+          div.classList.add('animate-in');
+          settled.push(target);
+          state.current.rules.push(target.name);
+          if(!reduceMotion && settled.length<state.n) await wait(160);
+        }
+        state.phase='done';
+        announce('Herausforderung gezogen: '+state.current.rules.join(', ')+'. Der Bauauftrag steht fest.');
+      } finally {
+        state.busy=false;
+        $('count-stage').classList.remove('is-rolling');
+        renderPhase();
+      }
+    }
+    function currentText(){
+      const c=state.current;
+      return `VALHEIM · BAU-LOTTERIE\nBauauftrag: ${c.project}\n\n${c.rules.map(name=>`${name}: ${RULES.find(r=>r.name===name)?.desc||''}`).join('\n')}\n\nViel Erfolg beim Bauen!`;
+    }
+    async function copyText(){
+      if(state.phase!=='done')return;
+      const s=currentText();
+      try {await navigator.clipboard.writeText(s);toast('Auftrag kopiert!');return;}catch(_){}
+      const input=document.createElement('textarea');input.value=s;input.style.position='fixed';input.style.opacity='0';document.body.appendChild(input);input.select();
+      let success=false;try{success=document.execCommand('copy');}catch(_){}input.remove();
+      toast(success?'Auftrag kopiert!':'Kopieren nicht möglich – bitte Druckfunktion verwenden.');
+    }
+    $('projects-all').addEventListener('click',()=>updateExclusions('all'));
+    $('projects-none').addEventListener('click',()=>updateExclusions('none'));
+    $('projects-new').addEventListener('click',()=>updateExclusions('new'));
+    $('roll-project').addEventListener('click',rollProject);
+    $('roll-rules').addEventListener('click',rollRules);
+    $('copy-btn').addEventListener('click',copyText);
+    $('print-btn').addEventListener('click',()=>{if(state.phase==='done')window.print();});
+    // Nur Gebäudeausschlüsse werden gespeichert; jede Sitzung startet ohne Ziehung.
+    renderControls();
+    renderPhase();
+    window.__bauLotterieTest={BIOMES,PROJECTS,RULES,INCOMPATIBLE,BIOME_RULE_PAIR_MIN,PROJECT_RULE_EXCLUSIONS,incompatible,eligibleProjects,availableProjects,getExcludedProjects:()=>[...excludedProjects],drawRules,ruleAllowedForProject,preDrawReel,REEL_POSITIONS,REEL_DURATION_MS,getState:()=>state,rollProject,rollRules};
+  })();
+  </script>
+</body>
+</html>
