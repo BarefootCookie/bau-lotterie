@@ -286,6 +286,28 @@
     @media screen and (min-width: 1150px) and (min-aspect-ratio: 4/3) and (max-height: 800px) {
       .main-grid { min-height: max(510px, calc(100dvh - 148px)); }
     }
+
+    /* Kurzbeschreibung: fest reservierter Platz, auch während der Projektwalze. */
+    .project-desc { margin: 8px 0 0; color: #b9ccc9; font-size: 15px; line-height: 1.45; min-height: 3em; overflow-wrap: break-word; }
+    .project-card .project-name { max-width: 100%; }
+    .project-card { container-type: inline-size; }
+    .project-card .project-name { --reel-height: 2.12em; height: var(--reel-height); display: flex; align-items: center; margin-top: 8px; font-size: clamp(24px, 10.5cqw, 61px); }
+    .project-card .project-name.reel-viewport { max-width: 100%; }
+    @media screen and (min-width: 1150px) and (min-aspect-ratio: 4/3) {
+      .project-card .project-name { font-size: clamp(26px, 8.5cqw, 72px); --reel-height: clamp(62px, 10.3vh, 150px); }
+      .project-desc { font-size: clamp(12px, .87vw, 20px); min-height: 2.9em; }
+    }
+    @media screen and (min-width: 1150px) and (min-aspect-ratio: 4/3) and (max-height: 800px) {
+      .project-card { padding-top: 10px; padding-bottom: 10px; }
+      .project-card .project-name { --reel-height: 66px; font-size: clamp(24px, 8cqw, 36px); margin-top: 5px; }
+      .project-desc { font-size: 12px; min-height: 4.35em; margin-top: 3px; }
+    }
+    @media screen and (max-width: 540px) {
+      .project-card { padding-right: 76px; }
+      .project-card .project-symbol { font-size: 52px; width: 52px; right: 12px; }
+      .project-desc { font-size: 13px; }
+    }
+    @media print { .project-desc { color: black; } }
   </style>
 </head>
 <body>
@@ -364,7 +386,7 @@
             <div class="ticket-head"><span class="ticket-id" id="ticket-id">DEIN BAUAUFTRAG</span><span class="live-pill" id="live-pill">✧ Das Los entscheidet</span></div>
             <div class="project-card" id="project-card" aria-live="off">
               <span class="project-symbol" id="project-symbol" aria-hidden="true">🏠</span>
-              <div><div class="project-overline">Dein Bauprojekt</div><h2 class="project-name" id="project-name"></h2></div>
+              <div><div class="project-overline">Dein Bauprojekt</div><h2 class="project-name" id="project-name"></h2><p class="project-desc" id="project-desc"></p></div>
             </div>
             <div id="count-stage" class="count-stage" hidden aria-label="Auslosung der Anzahl an Herausforderungen">
               <div class="count-copy">
@@ -410,37 +432,37 @@
     // min: erstes Biom, ab dem ein Projekt in der Lotterie auftauchen darf
     // exclude: Biome, in denen dieses Projekt nicht gezogen werden darf
     const PROJECTS = [
-      {name:'Tiny House', min:0, icon:'🏠'},
-      {name:'Baumhaus', min:0, icon:'🌳', exclude:[3,6,7]},
-      {name:'Fischerhütte', min:0, icon:'🎣', exclude:[7]},
-      {name:'Langhaus', min:0, icon:'🛖'},
-      {name:'Brückenhaus', min:0, icon:'🌉', exclude:[2,3]},
-      {name:'Boss-Schrein', min:0, icon:'🗿', exclude:[6,7]},
-      {name:'Aussichtsturm', min:0, icon:'🗼'},
-      {name:'Mini-Dorf', min:0, icon:'🏘️'},
-      {name:'Inselhaus', min:0, icon:'🏝️', exclude:[3,7]},
-      {name:'Rundhaus', min:0, icon:'⭕'},
-      {name:'Strandhaus', min:0, icon:'🏖️', exclude:[3,7]},
-      {name:'Multiplayer-Base', min:0, icon:'🏡'},
-      {name:'Gasthaus', min:1, icon:'🍺'},
-      {name:'Jagdhütte', min:1, icon:'🏹'},
-      {name:'Ruinenrettung', min:1, icon:'🏚️', exclude:[4]},
-      {name:'Portalhub', min:1, icon:'🌀'},
-      {name:'Burg', min:2, icon:'🏰'},
-      {name:'Friedhof', min:2, icon:'🪦'},
-      {name:'Hexenturm', min:2, icon:'🧙'},
-      {name:'Gefängnis', min:2, icon:'⛓️'},
-      {name:'Modernes Hotel', min:3, icon:'🏨'},
-      {name:'Badehaus', min:4, icon:'🛀'},
-      {name:'Bäckerei', min:4, icon:'🥖'},
-      {name:'Mühle', min:4, icon:'⚙️'},
-      {name:'Pyramide', min:5, icon:'🔺'},
-      {name:'Kirche', min:6, icon:'⛪'},
-      {name:'Schneekugel', min:6, icon:'🔮'},
-      {name:'Gammeltroll-Haus', min:7, icon:'👹'},
-      {name:'Eishotel', min:7, icon:'🧊'},
-      {name:'Stabkirche', min:7, icon:'❄️'},
-      {name:'Weihnachtsmarkt', min:7, icon:'🎄'}
+      {name:'Tiny House', min:0, icon:'🏠', desc:'Ein möglichst kleines, vollwertiges Wohnhaus mit Schlafplatz, Werkbänken, Kochstelle und Stauraum. Die Grundfläche darf maximal 3 × 4 Bodenplatten betragen.'},
+      {name:'Baumhaus', min:0, icon:'🌳', exclude:[3,6,7], desc:'Ein Wohnhaus, das in oder auf einem Baum errichtet wird.'},
+      {name:'Langhaus', min:0, icon:'🛖', desc:'Ein langgestrecktes Wohn- oder Gemeinschaftshaus im Wikingerstil.'},
+      {name:'Brückenhaus', min:0, icon:'🌉', exclude:[2,3], desc:'Ein bewohnbares Gebäude, das zugleich als Brücke über ein Hindernis dient.'},
+      {name:'Boss-Schrein', min:0, icon:'🗿', exclude:[6,7], desc:'Eine Kultstätte, die dem Boss des aktuellen Bioms gewidmet ist.'},
+      {name:'Aussichtsturm', min:0, icon:'🗼', desc:'Ein Turm mit einer erhöhten, begehbaren Aussichtsplattform.'},
+      {name:'Mini-Dorf', min:0, icon:'🏘️', desc:'Eine kleine Siedlung aus mehreren eigenständigen Gebäuden.'},
+      {name:'Inselhaus', min:0, icon:'🏝️', exclude:[3,7], desc:'Ein Wohnhaus auf einer vollständig von Wasser umgebenen Insel.'},
+      {name:'Rundhaus', min:0, icon:'⭕', desc:'Ein Gebäude mit einem kreisförmigen oder annähernd runden Grundriss.'},
+      {name:'Strandhaus', min:0, icon:'🏖️', exclude:[3,7], desc:'Ein Wohnhaus direkt am Strand mit Sonnenschirmen, Sonnenliegen und dem vollen Entspannungsprogramm.'},
+      {name:'Multiplayer-Base', min:0, icon:'🏡', desc:'Eine Gemeinschaftsbasis mit Schlafplätzen für mehrere Spieler und gemeinsam nutzbaren Arbeitsbereichen.'},
+      {name:'Fischerhütte', min:1, icon:'🎣', exclude:[7], desc:'Eine Hütte am Wasser mit Platz zum Angeln und für die Angelausrüstung.'},
+      {name:'Gasthaus', min:1, icon:'🍺', desc:'Eine Gaststätte mit Schankraum und Übernachtungsmöglichkeiten für Reisende.'},
+      {name:'Jagdhütte', min:1, icon:'🏹', desc:'Eine Hütte als Rückzugsort für Jäger mit Platz für Ausrüstung und Jagdbeute.'},
+      {name:'Ruinenrettung', min:1, icon:'🏚️', exclude:[4], desc:'Eine vorhandene Ruine restaurieren und zu einem nutzbaren Bauwerk ausbauen.'},
+      {name:'Portalhub', min:1, icon:'🌀', desc:'Ein zentraler Ort, an dem mehrere Portale übersichtlich untergebracht werden.'},
+      {name:'Burg', min:2, icon:'🏰', desc:'Eine befestigte Anlage mit Wehrmauern und einem geschützten Innenbereich.'},
+      {name:'Friedhof', min:2, icon:'🪦', desc:'Eine Begräbnisstätte mit mehreren Gräbern und einer Gedenkhalle.'},
+      {name:'Hexenturm', min:2, icon:'🧙', desc:'Ein Turm als Wohn- und Wirkungsstätte einer Hexe mit mystischer Einrichtung.'},
+      {name:'Gefängnis', min:2, icon:'⛓️', desc:'Ein Gebäude mit Gefängniszellen und einem Bereich für die Bewacher.'},
+      {name:'Modernes Hotel', min:3, icon:'🏨', desc:'Ein Hotel in moderner Architektur mit mehreren Gästezimmern.'},
+      {name:'Badehaus', min:4, icon:'🛀', desc:'Ein Gebäude zum Baden und Entspannen mit entsprechendem Badebereich.'},
+      {name:'Bäckerei', min:4, icon:'🥖', desc:'Ein Gebäude mit Backstube und einem Bereich zur Ausgabe oder zum Verkauf von Backwaren.'},
+      {name:'Mühle', min:4, icon:'⚙️', desc:'Ein Bauwerk zum Mahlen von Getreide, dessen Mühlenfunktion erkennbar ist.'},
+      {name:'Pyramide', min:5, icon:'🔺', desc:'Ein Bauwerk mit polygonaler Grundfläche, das sich nach oben zur Spitze verjüngt.'},
+      {name:'Kirche', min:6, icon:'⛪', desc:'Ein Sakralbau mit einem zentralen Raum für Andacht oder Gottesdienst.'},
+      {name:'Schneekugel', min:6, icon:'🔮', desc:'Der Schildgenerator sorgt für die Kugel, du sorgst für die heimelige Atmosphäre im Inneren.'},
+      {name:'Gammeltroll-Haus', min:7, icon:'👹', desc:'Ein Haus auf einem Gammeltroll.'},
+      {name:'Eishotel', min:7, icon:'🧊', desc:'Ein mit Schneeblöcken ausgekleidetes Hotel.'},
+      {name:'Stabkirche', min:7, icon:'❄️', desc:'Eine Kirche im Stil nordischer Stabkirchen mit markanter Holzkonstruktion.'},
+      {name:'Weihnachtsmarkt', min:7, icon:'🎄', desc:'Ein festlich geschmückter Platz mit mehreren weihnachtlichen Marktständen.'}
     ];
     const RULES = [
       {name:'Keine Symmetrie', desc:'Das Bauwerk darf keine Spiegelachse besitzen.'},
@@ -571,6 +593,7 @@
             if(checkbox.checked)excludedProjects.delete(project.name);else excludedProjects.add(project.name);
             saveExcludedProjects();resetDrawing();renderProjectFilter();renderPhase();
           });
+          label.title=project.desc;
           label.append(checkbox,symbol,text);list.append(label);
         }
       }
@@ -704,11 +727,15 @@
       $('count-stage').classList.remove('is-rolling');
       $('project-card').classList.remove('is-rolling');
       $('draw-announcement').textContent='';
+      $('project-desc').textContent='';
+      $('project-desc').style.visibility='hidden';
       renderPhase();
     }
     function previewProject(project){
       $('project-name').textContent=project.name;
       $('project-symbol').textContent=project.icon;
+      $('project-desc').textContent=project.desc;
+      $('project-desc').style.visibility='visible';
     }
     async function rollProject(){
       if(state.busy)return;
@@ -724,13 +751,15 @@
       $('count-stage').classList.remove('is-rolling');
       $('project-card').classList.add('is-rolling');
       $('project-symbol').textContent='🎲';
+      $('project-desc').textContent='';
+      $('project-desc').style.visibility='hidden';
       renderPhase();
       try {
         const final=await animateSlot(pool,$('project-name'),'project',finalPool);
         previewProject(final);
         state.current.project=final.name;
         state.phase='project';
-        announce('Bauprojekt: '+final.name+'. Jetzt die Herausforderung auslosen.');
+        announce('Bauprojekt: '+final.name+'. '+final.desc+' Jetzt die Herausforderung auslosen.');
       } finally {
         state.busy=false;
         $('project-card').classList.remove('is-rolling');
@@ -790,7 +819,7 @@
     }
     function currentText(){
       const c=state.current;
-      return `VALHEIM · BAU-LOTTERIE\nBauauftrag: ${c.project}\n\n${c.rules.map(name=>`${name}: ${RULES.find(r=>r.name===name)?.desc||''}`).join('\n')}\n\nViel Erfolg beim Bauen!`;
+      return `VALHEIM · BAU-LOTTERIE\nBauauftrag: ${c.project}\n${PROJECTS.find(p=>p.name===c.project)?.desc||''}\n\n${c.rules.map(name=>`${name}: ${RULES.find(r=>r.name===name)?.desc||''}`).join('\n')}\n\nViel Erfolg beim Bauen!`;
     }
     async function copyText(){
       if(state.phase!=='done')return;
