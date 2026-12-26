@@ -138,7 +138,8 @@
     .rule-no { font-family:Georgia,serif; font-size:30px; color:#85a7a5; flex:0 0 30px; font-style:italic; }
     .rule-content { flex:1; min-width:0; }
     .rule-name { font-family:Georgia,serif; font-size:22px; line-height:1.15; margin:0 0 5px; color:#f6e8d1; }
-    .rule-desc { font-size:12px; color:#b9ccc9; line-height:1.55; margin:0; }
+    .rule-desc { font-size:12px; color:#b9ccc9; line-height:1.55; margin:0; white-space:pre-line; }
+    .rule-note { display:block; font-size:.66em; line-height:1.35; margin-top:4px; }
     .roll-actions { margin-top:23px; display:flex; align-items:stretch; gap:10px; flex-wrap:wrap; }
     .primary { flex:1 1 255px; display:inline-flex; justify-content:center; align-items:center; gap:10px; padding:15px 20px; color:#152429; background:#e5bc80; border:1px solid #ffe6bc; box-shadow:none; border-radius:0; font-size:14px; font-weight:800; letter-spacing:.025em; transition:transform .16s, filter .16s; }
     .primary:hover {filter:brightness(1.055); transform:translateY(-2px); }
@@ -479,8 +480,8 @@
       {name:'Einbeinig', desc:'Nur ein einziges tragendes Element darf den Boden berühren.'},
       {name:'Natur pur', desc:'Kein Einebnen, Aufschütten oder Abgraben.'},
       {name:'Bestandsschutz', desc:'Ein vorhandener Fels, Baum oder eine Ruine muss in den Entwurf integriert werden.'},
-      {name:'Abrissverbot', desc:'Einmal gesetzte Bauteile dürfen nicht mehr entfernt werden.'},
-      {name:'Abrissverbot light', desc:'Du darfst insgesamt nur fünfmal ein gesetztes Bauteil wieder abreißen.'},
+      {name:'Abrissverbot', desc:'Keine Bauteile abreißen.*\n* Ausnahme: vorab angekündigte temporäre Teile.'},
+      {name:'Abrissverbot light', desc:'Maximal fünf Bauteile abreißen.*\n* Ausnahme: vorab angekündigte temporäre Teile.'},
       {name:'Abgerundet', desc:'Der äußere Grundriss darf keine 90°-Ecken besitzen.'},
       {name:'Kopflastig', desc:'Die oberen Stockwerke müssen eine größere Grundfläche haben als die unteren.'},
       {name:'Bodenlastig', desc:'Jedes Stockwerk muss kleiner sein als das darunterliegende.'},
@@ -801,7 +802,14 @@
           const {div,title,desc}=createRuleCard();
           desc.hidden=true;
           const target=await animateSlot(pool,title,'rule',finalPool);
-          desc.textContent=target.desc;
+          const [main,...notes]=target.desc.split('\n');
+          desc.textContent=main;
+          if(notes.length){
+            const note=document.createElement('small');
+            note.className='rule-note';
+            note.textContent=notes.join('\n');
+            desc.append(note);
+          }
           desc.hidden=false;
           div.classList.remove('is-rolling');
           div.classList.add('animate-in');
@@ -842,6 +850,7 @@
     window.__bauLotterieTest={BIOMES,PROJECTS,RULES,INCOMPATIBLE,BIOME_RULE_PAIR_MIN,PROJECT_RULE_EXCLUSIONS,incompatible,eligibleProjects,availableProjects,getExcludedProjects:()=>[...excludedProjects],drawRules,ruleAllowedForProject,preDrawReel,REEL_POSITIONS,REEL_DURATION_MS,getState:()=>state,rollProject,rollRules};
   })();
   </script>
+
   <script data-goatcounter="https://barefootcookie.goatcounter.com/count"
         async src="https://gc.zgo.at/count.js"></script>
 <footer style="text-align:center; font-size:12px;
